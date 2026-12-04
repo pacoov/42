@@ -17,7 +17,7 @@ void	*ft_memmove(void *dest, const void *src, size_t n)
 	size_t	i;
 
 	i = 0;
-	if ((char *dest)dst > (char *)src)
+	if ((char *)dst > (char *)src)
 	{
 		while (n > 0)
 		{
