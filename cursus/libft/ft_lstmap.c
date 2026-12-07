@@ -23,7 +23,7 @@ t_list	*ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *))
 	new_lst = NULL;
 	while (lst)
 	{
-		contentv=vf(lst->content);
+		content = f(lst->content);
 		new_node = ft_lstnew(content);
 		if (!new_node)
 		{
