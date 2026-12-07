@@ -19,7 +19,7 @@ t_list	*ft_lstnew(void *content)
 	res = malloc(sizeof(t_list));
 	if (!res)
 		return (NULL);
-	res->next = NULL;
 	res->content = content;
+	res->next = NULL;
 	return (res);
 }
