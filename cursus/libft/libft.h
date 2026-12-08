@@ -6,7 +6,7 @@
 /*   By: enzvievi <enzvievi@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/03 07:42:18 by enzvievi          #+#    #+#             */
-/*   Updated: 2026/11/09 13:02:43 by enzvievi         ###   ########.fr       */
+/*   Updated: 2026/12/08 17:40:24 by enzvievi         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,6 +66,5 @@ void			ft_lstadd_back(t_list **lst, t_list *new);
 void			ft_lstdelone(t_list *lst, void (*del)(void *));
 void			ft_lstclear(t_list **lst, void (*del)(void *));
 void			ft_lstiter(t_list *lst, void (*f)(void *));
-int	ft_lstsize(t_list *lst);
-
+unsigned int	ft_lstsize(t_list *lst);
 #endif

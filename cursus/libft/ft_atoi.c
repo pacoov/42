@@ -6,7 +6,7 @@
 /*   By: enzvievi <enzvievi@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/03 02:29:00 by enzvievi          #+#    #+#             */
-/*   Updated: 2026/11/03 02:56:03 by enzvievi         ###   ########.fr       */
+/*   Updated: 2026/12/08 17:47:02 by enzvievi         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,45 +36,3 @@ int	ft_atoi(const char *str)
 	}
 	return (result * sign);
 }
-/*
-#include <stdio.h>
-#include <stdlib.h>
-
-int	ft_atoi(const char *str);
-
-int	main(void)
-{
-	char *tests[] = {
-		"42",
-		"   42",
-		"\t\n  42",
-		"+42",
-		"-42",
-		"---42",
-		"++42",
-		"+-42",
-		"-+42",
-		"42abc",
-		"abc42",
-		"",
-		"   ",
-		"0",
-		"-0",
-		"2147483647",
-		"-2147483648",
-		"2147483648",
-		"-2147483649",
-		NULL
-	};
-
-	int	i = 0;
-
-	while (tests[i])
-	{
-		printf("Input : \"%s\"\n", tests[i]);
-		printf("FT    : %d\n", ft_atoi(tests[i]));
-		printf("--------------------------\n");
-		i++;
-	}
-	return (0);
-}*/
