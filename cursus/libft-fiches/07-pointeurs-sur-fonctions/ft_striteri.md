@@ -2,10 +2,18 @@
 
 **Prototype** : `void ft_striteri(char *s, void (*f)(unsigned int, char *))`
 
-## Rôle
-Applique `f(index, &caractère)` à chaque caractère de `s`, **en modifiant `s` sur place**.
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Applique `f(indice, &caractère)` à chaque caractère de `s`, en modifiant `s` **sur place**.
+
+## L'idée
+
+Même parcours que `strmapi`, mais on donne à `f` l'adresse du caractère pour qu'elle puisse le modifier.
+
+## Le code
+
 ```c
 #include "libft.h"
 
@@ -22,21 +30,39 @@ void	ft_striteri(char *s, void (*f)(unsigned int, char *))
 }
 ```
 
-## Comment ça marche
-Même parcours que `ft_strmapi`, mais sans allocation : on passe l'**adresse** du caractère pour que `f` puisse le modifier.
+## Ligne par ligne
 
-## Points complexes
-- **Différence avec `strmapi`** : ici `f` reçoit un `char *` (l'adresse `&s[i]`) et ne renvoie rien. C'est la seule manière de modifier le caractère d'origine.
-- Rien n'est alloué, donc rien à libérer.
-- Exemple :
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-```c
-void	maj(unsigned int i, char *c)
-{
-	(void)i;
-	*c = ft_toupper(*c);
-}
-```
+**`#include "libft.h"`**
 
-## Bugs / à corriger dans ton code
-Pas de test `NULL` sur `s` ou `f`.
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `void ft_striteri(char *s, void (*f)(unsigned int, char *))`
+
+Signature. `f` reçoit un `unsigned int` et un `char *` (adresse d'un caractère) et ne renvoie rien. `s` n'est pas `const` : on va la modifier.
+
+**2.** `unsigned int i;`
+
+Indice.
+
+**3.** `i = 0;`
+
+Premier caractère.
+
+**4.** `while (s[i])`
+
+Parcourt `s`.
+
+**5.** `(*f)(i, &s[i]);`
+
+Appelle `f` avec l'indice et l'**adresse** du caractère `&s[i]` : `f` peut écrire dedans.
+
+**6.** `i++;`
+
+Caractère suivant.
+
+## Cas limites à retenir
+
+- Rien n'est alloué : rien à libérer.
+- Pas de test `NULL`.

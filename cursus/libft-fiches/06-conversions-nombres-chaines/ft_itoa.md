@@ -2,10 +2,18 @@
 
 **Prototype** : `char *ft_itoa(int n)`
 
-## Rôle
-Convertit un entier en chaîne allouée (`-42` → `"-42"`).
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Convertit un entier en chaîne allouée (`-42` donne `"-42"`).
+
+## L'idée
+
+On compte les chiffres pour allouer, puis on remplit la chaîne **de droite à gauche** avec `% 10` et `/ 10`.
+
+## Le code
+
 ```c
 #include "libft.h"
 
@@ -51,19 +59,141 @@ char	*ft_itoa(int n)
 }
 ```
 
-## Comment ça marche
-1. Traite le signe et travaille sur la valeur absolue.
-2. Calcule le nombre de chiffres (`ft_calclen`) et ajoute 1 si négatif.
-3. Alloue `len + 1` et pose le `\0`.
-4. Remplit **de la droite vers la gauche** avec `nb % 10`, puis `nb /= 10`.
-5. Pose le `-` en position 0 si besoin.
+## Ligne par ligne
 
-## Points complexes
-- **`INT_MIN`** : `-(-2147483648)` n'est pas représentable dans un `int`. C'est pourquoi tu copies `n` dans un type plus large (`long long`) **avant** de prendre l'opposé.
-- **Remplir à l'envers** : le chiffre des unités s'obtient avec `% 10`, donc il est produit en **premier** mais doit être écrit en **dernier**. On écrit donc depuis la fin : `res[--len] = ...`.
-- **Le cas 0** : la boucle `while (nb > 0)` ne s'exécute pas pour 0, d'où le traitement spécial `res[0] = '0'`. `ft_calclen` renvoie 1 pour 0, donc la taille est bonne.
-- **`'0' + chiffre`** reconvertit une valeur 0-9 en caractère.
-- Petit détail : `nb` est déclaré `long` mais reçoit un `long long` ; mets `long long` partout pour rester cohérent.
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-## Bugs / à corriger dans ton code
-Aucun bug fonctionnel.
+**`#include "libft.h"`**
+
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `static int ft_calclen(long long nb)`
+
+Fonction utilitaire `static` : nombre de chiffres de `nb` (positif). `long long` pour pouvoir y mettre aussi la valeur absolue de `INT_MIN`.
+
+**2.** `int len;`
+
+Compteur de chiffres.
+
+**3.** `len = 1;`
+
+Tout nombre a au moins 1 chiffre (même 0).
+
+**4.** `while (nb >= 10)`
+
+Tant qu'il reste plus d'un chiffre.
+
+**5.** `nb /= 10;`
+
+Division entière par 10 : supprime le dernier chiffre (`123` devient `12`).
+
+**6.** `len++;`
+
+Un chiffre de plus compté.
+
+**7.** `return (len);`
+
+Nombre de chiffres.
+
+**8.** `char *ft_itoa(int n)`
+
+Fonction principale.
+
+**9.** `char *res;`
+
+Résultat.
+
+**10.** `long nb;`
+
+Copie de `n` dans un type plus large.
+
+**11.** `int len;`
+
+Longueur totale de la chaîne (chiffres + signe).
+
+**12.** `int sign;`
+
+1 si négatif, 0 sinon.
+
+**13.** `nb = (long long)n;`
+
+Copie `n` dans `nb` avant de toucher au signe : `-INT_MIN` ne tiendrait pas dans un `int`.
+
+**14.** `sign = (nb < 0);`
+
+Une comparaison vaut 1 (vrai) ou 0 (faux) : `sign` est 1 si `nb` est négatif.
+
+**15.** `if (sign)`
+
+Négatif ?
+
+**16.** `nb = -nb;`
+
+On travaille sur la valeur absolue.
+
+**17.** `len = ft_calclen(nb) + sign;`
+
+Chiffres + 1 pour le `-` éventuel.
+
+**18.** `res = malloc(sizeof(char) * (len + 1));`
+
+`len + 1` octets : le `+ 1` est pour le `\0`.
+
+**19.** `if (!res)`
+
+Allocation échouée ?
+
+**20.** `return (NULL);`
+
+On propage l'échec.
+
+**21.** `res[len] = '\0';`
+
+Pose le `\0` final **tout de suite**, à la dernière case.
+
+**22.** `if (nb == 0)`
+
+Cas particulier du zéro : la boucle suivante ne tournerait pas.
+
+**23.** `res[0] = '0';`
+
+Écrit le caractère `'0'`.
+
+**24.** `while (nb > 0)`
+
+Tant qu'il reste des chiffres.
+
+**25.** `res[--len] = (nb % 10) + '0';`
+
+`nb % 10` = dernier chiffre. `+ '0'` le convertit en caractère. `--len` décrémente **avant** : on écrit depuis la fin vers le début.
+
+**26.** `nb /= 10;`
+
+Supprime le chiffre qu'on vient d'écrire.
+
+**27.** `if (sign)`
+
+Nombre négatif ?
+
+**28.** `res[0] = '-';`
+
+La case 0 a été laissée libre : on y met le signe.
+
+**29.** `return (res);`
+
+Renvoie la chaîne (à libérer).
+
+## Cas limites à retenir
+
+- `INT_MIN` (-2147483648) : fonctionne grâce au type plus large.
+- `0` : traité à part.
+- Le chiffre des unités sort en premier mais s'écrit en dernier : d'où le remplissage depuis la fin.
+
+## Exemple d'exécution
+
+`ft_itoa(-42)` : `sign=1`, `nb=42`, `len = 2 + 1 = 3`, `res[3]='\0'`.
+```
+nb=42 : res[2] = '2', nb=4
+nb=4  : res[1] = '4', nb=0
+sign  : res[0] = '-'      -> "-42"
+```

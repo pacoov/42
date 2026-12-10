@@ -2,10 +2,18 @@
 
 **Prototype** : `void ft_lstdelone(t_list *lst, void (*del)(void *))`
 
-## Rôle
-Libère **un seul maillon** : son contenu (avec `del`) puis le maillon lui-même.
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Supprime **un seul** maillon : son contenu (avec `del`) puis le maillon lui-même.
+
+## L'idée
+
+Un maillon a deux blocs de mémoire : le maillon et son contenu. `del` est la fonction que fournit l'appelant pour libérer le contenu.
+
+## Le code
+
 ```c
 #include "libft.h"
 
@@ -18,13 +26,36 @@ void	ft_lstdelone(t_list *lst, void (*del)(void *))
 }
 ```
 
-## Comment ça marche
-On appelle `del(lst->content)` pour libérer ce que le maillon contient, puis `free(lst)` pour libérer le maillon.
+## Ligne par ligne
 
-## Points complexes
-- **Deux niveaux de mémoire** : le maillon (alloué par `ft_lstnew`) et son contenu (alloué par l'appelant). `free(lst)` seul fuirait le contenu. `del` est la fonction que fournit l'appelant pour le libérer (souvent `free`).
-- **L'ordre** : on libère d'abord le contenu, puis le maillon. Après `free(lst)`, `lst->content` n'est plus accessible.
-- Cette fonction **ne relie pas** les maillons voisins : elle ne s'occupe que d'un seul.
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-## Bugs / à corriger dans ton code
-Robustesse : si `del` vaut `NULL`, `del(lst->content)` plante. Ajoute `|| !del` au test si tu veux un garde-fou.
+**`#include "libft.h"`**
+
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `void ft_lstdelone(t_list *lst, void (*del)(void *))`
+
+Signature. `void (*del)(void *)` : pointeur vers une fonction qui prend une adresse et ne renvoie rien (typiquement `free`).
+
+**2.** `if (!lst)`
+
+Maillon `NULL` ?
+
+**3.** `return ;`
+
+Rien à supprimer.
+
+**4.** `del(lst->content);`
+
+Appelle la fonction `del` sur le **contenu** (par exemple `free` sur une chaîne allouée).
+
+**5.** `free(lst);`
+
+Libère le maillon lui-même. **Après**, ne plus lire `lst->quoi_que_ce_soit`.
+
+## Cas limites à retenir
+
+- Ne relie pas les maillons voisins : elle ne s'occupe que d'un maillon.
+- `del` doit correspondre à la façon dont le contenu a été créé : `free` seulement si le contenu a été alloué.
+- `del == NULL` plante.

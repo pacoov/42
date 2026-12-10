@@ -2,10 +2,18 @@
 
 **Prototype** : `void *ft_memcpy(void *dst, const void *src, size_t n)`
 
-## Rôle
+**Notion** : voir le [cours de ce dossier](cours.md).
+
+## En une phrase
+
 Copie `n` octets de `src` vers `dst`. Renvoie `dst`.
 
-## Ton code
+## L'idée
+
+Boucle de copie de gauche à droite, octet par octet. Ne gère pas les zones qui se chevauchent.
+
+## Le code
+
 ```c
 #include "libft.h"
 
@@ -19,21 +27,51 @@ void	*ft_memcpy(void *dst, const void *src, size_t n)
 		((char *)dst)[i] = ((char *)src)[i];
 		i++;
 	}
-	return (dest);
+	return (dst);
 }
 ```
 
-## Comment ça marche
-Boucle de 0 à n-1 : `dst[i] = src[i]`, toujours dans le sens croissant.
+## Ligne par ligne
 
-## Points complexes
-- **Zones qui se chevauchent** : le comportement est indéfini. Si `dst` est juste après `src`, la copie écrase des octets de `src` avant de les lire. C'est précisément le problème que `ft_memmove` résout.
-- Les deux pointeurs sont des `void *` : on les caste en pointeurs d'octets pour pouvoir les indexer.
-- Le vrai `memcpy(NULL, NULL, n)` plante. Certains ajoutent `if (!dst && !src) return (NULL);` : à toi de voir si tu veux ce garde-fou.
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-## Bugs / à corriger dans ton code
-**BUG (compilation)** : tu retournes `dest` mais le paramètre s'appelle `dst`.
+**`#include "libft.h"`**
 
-```c
-return (dst);
-```
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `void *ft_memcpy(void *dst, const void *src, size_t n)`
+
+Signature. `dst` est la destination (modifiée), `src` la source (`const` : lue seulement).
+
+**2.** `size_t i;`
+
+Indice de l'octet courant.
+
+**3.** `i = 0;`
+
+Début des deux zones.
+
+**4.** `while (i < n)`
+
+Répète `n` fois.
+
+**5.** `((char *)dst)[i] = ((char *)src)[i];`
+
+On caste les deux `void *` en `char *` pour pouvoir les indexer, puis on copie l'octet `i` de `src` dans `dst`.
+
+**6.** `i++;`
+
+Octet suivant.
+
+**7.** `return (dst);`
+
+Renvoie le début de la destination, comme `memcpy`.
+
+## Cas limites à retenir
+
+- Si `dst` et `src` se chevauchent, le résultat est indéfini : utiliser `ft_memmove`.
+- Le vrai `memcpy(NULL, NULL, n)` plante ; ici aussi dès que `n > 0`.
+
+## Exemple d'exécution
+
+`ft_memcpy(dst, "abc", 3)` : `dst[0]='a'`, `dst[1]='b'`, `dst[2]='c'`.

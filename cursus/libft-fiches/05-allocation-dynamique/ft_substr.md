@@ -2,10 +2,20 @@
 
 **Prototype** : `char *ft_substr(char const *s, unsigned int start, size_t len)`
 
-## Rôle
-Renvoie une nouvelle chaîne de **au plus `len` caractères**, prise dans `s` à partir de l'indice `start`.
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Renvoie une nouvelle chaîne d'au plus `len` caractères, prise dans `s` à partir de l'indice `start`.
+
+## L'idée
+
+On ramène `len` à ce qui existe vraiment, on alloue, on copie.
+
+**Fonctions utilisées** : `ft_strlen`, `ft_strdup`
+
+## Le code
+
 ```c
 #include "libft.h"
 
@@ -37,15 +47,103 @@ char	*ft_substr(char const *s, unsigned int start, size_t len)
 }
 ```
 
-## Comment ça marche
-1. Si `start` est après la fin de `s` → on renvoie une chaîne vide.
-2. On réduit `len` à ce qui reste réellement dans `s` après `start`.
-3. On alloue `len + 1`, on copie, on termine par `\0`.
+## Ligne par ligne
 
-## Points complexes
-- **`start >= slen` renvoie `""` et pas `NULL`** : c'est le comportement attendu (une sous-chaîne vide, allouée, à libérer).
-- **`if (len > slen - start)`** : sans cette réduction, `ft_substr("abc", 1, 1000000)` allouerait un énorme buffer pour rien. La soustraction `slen - start` est sûre car on a déjà vérifié `start < slen` (sinon un `size_t` repasserait à une valeur énorme).
-- Le test `s[i]` dans la boucle est redondant après la réduction de `len`, mais sans danger.
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-## Bugs / à corriger dans ton code
-Pas de test `if (!s)` : `ft_substr(NULL, ...)` fait planter `ft_strlen`. À toi de décider si tu veux ce garde-fou.
+**`#include "libft.h"`**
+
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `char *ft_substr(char const *s, unsigned int start, size_t len)`
+
+Signature. `start` est l'indice de départ, `len` la longueur maximale demandée.
+
+**2.** `char *res;`
+
+Résultat.
+
+**3.** `size_t slen;`
+
+Longueur de `s`.
+
+**4.** `size_t i;`
+
+Indice de lecture dans `s`.
+
+**5.** `size_t j;`
+
+Indice d'écriture dans `res`.
+
+**6.** `slen = ft_strlen(s);`
+
+Mesure `s` une fois pour toutes.
+
+**7.** `if (start >= slen)`
+
+Le départ est après la fin de `s` ?
+
+**8.** `return (ft_strdup(""));`
+
+Dans ce cas on renvoie une chaîne **vide allouée** (et pas `NULL`) : une sous-chaîne vide, à libérer.
+
+**9.** `if (len > slen - start)`
+
+`len` demande plus que ce qui reste ? `slen - start` est le nombre de caractères restants (sans danger : on sait que `start < slen`).
+
+**10.** `len = slen - start;`
+
+On ramène `len` à ce qui reste, pour ne pas allouer inutilement.
+
+**11.** `res = malloc(sizeof(char) * (len + 1));`
+
+Alloue `len + 1` octets (le `+ 1` : le `\0`).
+
+**12.** `if (!res)`
+
+Allocation échouée ?
+
+**13.** `return (NULL);`
+
+On propage l'échec.
+
+**14.** `i = start;`
+
+On lit `s` à partir de `start`.
+
+**15.** `j = 0;`
+
+On écrit `res` depuis le début.
+
+**16.** `while (j < len && s[i])`
+
+Copie `len` caractères au plus (`s[i]` évite de dépasser la fin, par sécurité).
+
+**17.** `res[j] = s[i];`
+
+Copie un caractère.
+
+**18.** `i++;`
+
+Avance dans `s`.
+
+**19.** `j++;`
+
+Avance dans `res`.
+
+**20.** `res[j] = '\0';`
+
+Termine la nouvelle chaîne.
+
+**21.** `return (res);`
+
+Renvoie la sous-chaîne.
+
+## Cas limites à retenir
+
+- `start >= longueur` : chaîne vide (allouée), pas `NULL`.
+- `ft_substr(NULL, ...)` plante : `ft_strlen(NULL)`.
+
+## Exemple d'exécution
+
+`ft_substr("hello", 1, 3)` : `slen = 5`, `len = 3` (≤ 4 restants), copie `s[1..3]` = `"ell"`.

@@ -1,17 +1,25 @@
 # ft_strlen
 
-**Prototype** : `size_t ft_strlen(const char *s)   (dans ton repo : int ft_strlen(char *str))`
+**Prototype** : `size_t ft_strlen(const char *s)`
 
-## Rôle
-Renvoie le nombre de caractères avant le `\0` final.
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Renvoie le nombre de caractères d'une chaîne, sans compter le `\0` final.
+
+## L'idée
+
+On avance dans la chaîne en comptant, jusqu'à rencontrer le `'\0'` qui marque la fin.
+
+## Le code
+
 ```c
 #include "libft.h"
 
 size_t	ft_strlen(const char *str)
 {
-	int	i;
+	size_t	i;
 
 	i = 0;
 	while (str[i])
@@ -20,17 +28,49 @@ size_t	ft_strlen(const char *str)
 }
 ```
 
-## Comment ça marche
-On avance un compteur tant que `str[i]` n'est pas `'\0'`. Le `\0` n'est pas compté.
+## Ligne par ligne
 
-## Points complexes
-C'est la fonction la plus utilisée de la libft. Si son prototype est faux, **toutes** les fonctions qui l'appellent produisent des warnings (donc des erreurs avec `-Werror`).
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-## Bugs / à corriger dans ton code
-✓ **Prototype corrigé** (`size_t ft_strlen(const char *)`, dans le .c et dans `libft.h`). Les warnings `const` ont disparu.
+**`#include "libft.h"`**
 
-Il reste un détail : le compteur `i` est un `int` alors que la fonction renvoie un `size_t`. Ça marche, mais pour une chaîne de plus de 2 milliards de caractères `i` déborderait. Le plus propre :
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
 
-```c
-size_t	i;
+**1.** `size_t ft_strlen(const char *str)`
+
+Signature. `size_t` est le type standard pour une taille ou une longueur (entier non signé). `const char *` : la fonction lit la chaîne mais ne la modifiera pas.
+
+**2.** `size_t i;`
+
+Déclare le compteur `i`, de type `size_t` comme la valeur de retour.
+
+**3.** `i = 0;`
+
+On part de 0 : `str[0]` est le premier caractère.
+
+**4.** `while (str[i])`
+
+Continue tant que `str[i]` n'est pas `'\0'`. Le caractère `'\0'` vaut 0, donc faux ; tout autre caractère est vrai.
+
+**5.** `i++;`
+
+Passe au caractère suivant et compte celui-ci.
+
+**6.** `return (i);`
+
+À la sortie, `i` est l'indice du `'\0'` : c'est exactement le nombre de caractères avant lui.
+
+## Cas limites à retenir
+
+- Chaîne vide `""` : `str[0]` est déjà `'\0'`, la boucle ne tourne pas, on renvoie 0.
+- Passer `NULL` fait planter (lecture à l'adresse 0) : comme la vraie `strlen`.
+
+## Exemple d'exécution
+
+Pour `"abc"` (en mémoire : `a` `b` `c` `\0`) :
+```
+i=0 : str[0]='a' vrai -> i=1
+i=1 : str[1]='b' vrai -> i=2
+i=2 : str[2]='c' vrai -> i=3
+i=3 : str[3]='\0' faux -> on sort, return 3
 ```

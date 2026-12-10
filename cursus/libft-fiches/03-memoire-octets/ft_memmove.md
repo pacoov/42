@@ -1,20 +1,28 @@
 # ft_memmove
 
-**Prototype** : `void *ft_memmove(void *dst, const void *src, size_t len)`
+**Prototype** : `void *ft_memmove(void *dst, const void *src, size_t n)`
 
-## Rôle
+**Notion** : voir le [cours de ce dossier](cours.md).
+
+## En une phrase
+
 Comme `memcpy`, mais **fonctionne même si les zones se chevauchent**.
 
-## Ton code
+## L'idée
+
+Si la destination est après la source, on copie à l'envers (de la fin vers le début) ; sinon à l'endroit. Dans les deux cas, on ne lit jamais un octet déjà écrasé.
+
+## Le code
+
 ```c
 #include "libft.h"
 
-void	*ft_memmove(void *dest, const void *src, size_t n)
+void	*ft_memmove(void *dst, const void *src, size_t n)
 {
 	size_t	i;
 
 	i = 0;
-	if ((char *dest)dst > (char *)src)
+	if ((char *)dst > (char *)src)
 	{
 		while (n > 0)
 		{
@@ -34,34 +42,75 @@ void	*ft_memmove(void *dest, const void *src, size_t n)
 }
 ```
 
-## Comment ça marche
-Si `dst > src`, on copie à l'envers (du dernier octet au premier). Sinon, on copie à l'endroit.
+## Ligne par ligne
 
-## Points complexes
-C'est LA fonction difficile de cette notion. Exemple avec `src = "ABCDEF"` et `dst = src + 2` (n = 4) :
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
+**`#include "libft.h"`**
+
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `void *ft_memmove(void *dst, const void *src, size_t n)`
+
+Signature identique à `ft_memcpy`.
+
+**2.** `size_t i;`
+
+Indice utilisé pour la copie à l'endroit.
+
+**3.** `i = 0;`
+
+Initialise `i` (utile seulement dans le `else`).
+
+**4.** `if ((char *)dst > (char *)src)`
+
+Compare les **adresses** : `dst` est-elle plus loin en mémoire que `src` ? Si oui, la fin de `src` peut chevaucher le début de `dst` : il faut copier à l'envers.
+
+**5.** `while (n > 0)`
+
+Copie à l'envers : on utilise `n` lui-même comme compteur qui descend.
+
+**6.** `n--;`
+
+Passe à l'indice du dernier octet non copié (de n-1 à 0). Décrémenter **avant** la copie évite d'avoir un indice négatif avec un `size_t`.
+
+**7.** `((char *)dst)[n] = ((char *)src)[n];`
+
+Copie l'octet d'indice `n`, en partant de la fin.
+
+**8.** `else`
+
+Sinon (`dst` avant ou égale à `src`) : copie classique, sans danger.
+
+**9.** `while (i < n)`
+
+Copie à l'endroit, de 0 à n-1.
+
+**10.** `((char *)dst)[i] = ((char *)src)[i];`
+
+Copie l'octet `i`.
+
+**11.** `i++;`
+
+Octet suivant.
+
+**12.** `return (dst);`
+
+Renvoie le début de la destination.
+
+## Cas limites à retenir
+
+- `dst == src` : va dans le `else`, copie chaque octet sur lui-même, sans effet.
+- `n = 0` : rien n'est copié.
+
+## Exemple d'exécution
+
+Exemple de chevauchement : `s = "ABCDEF"`, `ft_memmove(s + 2, s, 4)` (`dst > src`, donc à l'envers).
 ```
-index :   0 1 2 3 4 5 6 7
-avant :   A B C D E F
-          src---------->
-              dst---------->
+avant  : A B C D E F
+n=3 : dst[3]=src[3]  -> A B C D D F
+n=2 : dst[2]=src[2]  -> A B C C D F
+n=1 : dst[1]=src[1]  -> A B B C D F
+n=0 : dst[0]=src[0]  -> A B A B C D   <- "ABCD" recopié à partir de l'indice 2
 ```
-
-- **Copie à l'endroit** (faux ici) : `dst[0]=src[0]` écrase `C` par `A`, puis `dst[1]=src[1]` écrase `D` par `B`, puis `dst[2]=src[2]` recopie... `A`, l'octet déjà écrasé. Résultat corrompu.
-- **Copie à l'envers** (correct) : on recopie d'abord le dernier octet, puis l'avant-dernier... On ne lit jamais un octet déjà écrasé.
-
-Règle : `dst > src` → à l'envers ; `dst < src` → à l'endroit (là, écrire à l'endroit ne détruit rien dont on a encore besoin).
-
-Dans la boucle à l'envers, `n--` **avant** la copie permet d'utiliser `n` comme index (de n-1 à 0) sans passer par une valeur négative avec un `size_t`.
-
-## Bugs / à corriger dans ton code
-**BUG (compilation)** : la ligne `if ((char *dest)dst > (char *)src)` n'est pas du C valide, et le paramètre est nommé `dest` alors que le corps utilise `dst`.
-
-```c
-void	*ft_memmove(void *dst, const void *src, size_t n)
-{
-	...
-	if ((char *)dst > (char *)src)
-```
-
-Pense aussi au cas `dst == src` : la branche « à l'endroit » ne fait rien de grave.
+À l'endroit, `dst[0]=src[0]` aurait écrasé `C` avant qu'on le recopie.

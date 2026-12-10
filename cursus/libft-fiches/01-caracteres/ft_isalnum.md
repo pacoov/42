@@ -2,10 +2,20 @@
 
 **Prototype** : `int ft_isalnum(int c)`
 
-## Rôle
-Renvoie 1 si `c` est une lettre ou un chiffre.
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Renvoie 1 si le caractère est une lettre ou un chiffre.
+
+## L'idée
+
+On réutilise deux fonctions déjà écrites : alphanumérique = lettre **ou** chiffre.
+
+**Fonctions utilisées** : `ft_isalpha`, `ft_isdigit`
+
+## Le code
+
 ```c
 #include "libft.h"
 
@@ -17,11 +27,30 @@ int	ft_isalnum(int i)
 }
 ```
 
-## Comment ça marche
-Composition de deux fonctions déjà écrites : `ft_isalpha(c) || ft_isdigit(c)`. C'est le principe de la libft : on réutilise ses propres briques.
+## Ligne par ligne
 
-## Points complexes
-Cette fonction dépend de `ft_isalpha` : si `ft_isalpha` est fausse, `ft_isalnum` l'est aussi.
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-## Bugs / à corriger dans ton code
-✓ **Corrigé** : tu utilises maintenant `i` partout. Rien à signaler.
+**`#include "libft.h"`**
+
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `int ft_isalnum(int i)`
+
+Signature identique aux autres `is*`.
+
+**2.** `if (ft_isalpha(i) || ft_isdigit(i))`
+
+Appelle `ft_isalpha` puis `ft_isdigit`. Grâce à `||`, si `ft_isalpha` renvoie 1 (vrai), `ft_isdigit` n'est même pas appelée (évaluation « court-circuit »).
+
+**3.** `return (1);`
+
+Lettre ou chiffre : 1.
+
+**4.** `return (0);`
+
+On arrive ici seulement si le `if` était faux : 0. Pas besoin de `else`, car le `return` précédent a déjà quitté la fonction.
+
+## Cas limites à retenir
+
+- Dépend de `ft_isalpha` et `ft_isdigit` : si l'une est fausse, celle-ci l'est aussi.

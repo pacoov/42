@@ -2,27 +2,59 @@
 
 **Prototype** : `int ft_isprint(int c)`
 
-## Rôle
-Renvoie 1 si `c` est un caractère imprimable (espace compris).
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Renvoie 1 si le caractère est imprimable (espace compris).
+
+## L'idée
+
+Les caractères imprimables vont de l'espace (32) à `~` (126). Avant 32 et le 127 (`DEL`), ce sont des caractères de contrôle.
+
+## Le code
+
 ```c
 #include "libft.h"
 
 int	ft_isprint(int i)
 {
-	if (i >= 32 && i <= 127)
+	if (i >= 32 && i <= 126)
 		return (1);
 	else
 		return (0);
 }
 ```
 
-## Comment ça marche
-Les caractères imprimables vont de 32 (espace) à 126 (`~`). Les codes 0 à 31 sont des caractères de contrôle (`\n`, `\t`, ...).
+## Ligne par ligne
 
-## Points complexes
-Le code 127 est `DEL`, un caractère de contrôle : il n'est pas imprimable.
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-## Bugs / à corriger dans ton code
-**BUG** : `i <= 127` doit être `i <= 126`. Avec ton code, `ft_isprint(127)` renvoie 1 alors que le vrai `isprint` renvoie 0.
+**`#include "libft.h"`**
+
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `int ft_isprint(int i)`
+
+Signature : `int` en entrée, 1 ou 0 en sortie.
+
+**2.** `if (i >= 32 && i <= 126)`
+
+Vrai pour 32 (espace) à 126 (`~`). 127 (`DEL`) est volontairement exclu.
+
+**3.** `return (1);`
+
+Imprimable.
+
+**4.** `else`
+
+Sinon...
+
+**5.** `return (0);`
+
+...non imprimable (`\n`, `\t`, `\0`, DEL...).
+
+## Cas limites à retenir
+
+- L'espace (32) est imprimable ; `'\n'` (10) ne l'est pas.
+- 127 renvoie 0.

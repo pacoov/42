@@ -2,10 +2,20 @@
 
 **Prototype** : `t_list *ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *))`
 
-## Rôle
-Crée une **nouvelle liste** dont chaque contenu est le résultat de `f` appliquée au contenu du maillon correspondant. La liste d'origine n'est pas modifiée.
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Crée une **nouvelle** liste dont chaque contenu est le résultat de `f` sur le contenu du maillon correspondant. La liste d'origine n'est pas modifiée.
+
+## L'idée
+
+Pour chaque maillon : calculer le nouveau contenu, créer un maillon, l'ajouter à la fin. Si une allocation échoue, tout nettoyer.
+
+**Fonctions utilisées** : `ft_lstnew`, `ft_lstadd_back`, `ft_lstclear`
+
+## Le code
+
 ```c
 #include "libft.h"
 
@@ -13,15 +23,18 @@ t_list	*ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *))
 {
 	t_list	*new_lst;
 	t_list	*new_node;
+	void	*content;
 
-	if (!lst)
+	if (!lst || !del)
 		return (NULL);
 	new_lst = NULL;
 	while (lst)
 	{
-		new_node = ft_lstnew(f(lst->content));
+		content = f(lst->content);
+		new_node = ft_lstnew(content);
 		if (!new_node)
 		{
+			del(content);
 			ft_lstclear(&new_lst, del);
 			return (NULL);
 		}
@@ -32,39 +45,87 @@ t_list	*ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *))
 }
 ```
 
-## Comment ça marche
-Pour chaque maillon : on calcule `f(content)`, on en fait un nouveau maillon avec `ft_lstnew`, et on l'ajoute à la fin de la nouvelle liste. Si une allocation échoue, on libère tout ce qui a été créé et on renvoie `NULL`.
+## Ligne par ligne
 
-## Points complexes
-- **Pourquoi `del`** : si l'allocation d'un maillon échoue au milieu, il faut libérer les maillons **déjà créés**, y compris leurs contenus (que `f` a alloués). `ft_lstclear(&new_lst, del)` s'en charge.
-- **Initialiser `new_lst = NULL`** : sinon `ft_lstadd_back` parcourrait une adresse aléatoire.
-- **Complexité** : `ft_lstadd_back` reparcourt la liste à chaque ajout, donc O(n²). Pour une liste de 10 000 éléments, c'est lent. Une version plus rapide garde un pointeur sur la queue. Pas obligatoire pour la libft.
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-## Bugs / à corriger dans ton code
-**BUG (fuite mémoire)** : dans
+**`#include "libft.h"`**
 
-```c
-new_node = ft_lstnew(f(lst->content));
-if (!new_node)
-{
-	ft_lstclear(&new_lst, del);
-	return (NULL);
-}
-```
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
 
-si `ft_lstnew` échoue, le résultat de `f(...)` (alloué) n'est stocké nulle part et n'est jamais libéré. Garde-le dans une variable :
+**1.** `t_list *ft_lstmap(t_list *lst, void *(*f)(void *), void (*del)(void *))`
 
-```c
-content = f(lst->content);
-new_node = ft_lstnew(content);
-if (!new_node)
-{
-	del(content);
-	ft_lstclear(&new_lst, del);
-	return (NULL);
-}
-```
+Signature. `void *(*f)(void *)` : pointeur vers une fonction qui prend une adresse et **renvoie** une adresse (le nouveau contenu). `del` sert à libérer en cas d'échec.
 
-Il te faudra une variable de plus (`void *content;`). Ce bug n'apparaît que lorsqu'un `malloc` échoue, donc il est rare en pratique mais la moulinette peut le tester.
+**2.** `t_list *new_lst;`
 
-(Cette fonction appelle `ft_lstnew` : elle ne se liera qu'une fois le fichier `ft_lsnew.c` renommé.)
+La nouvelle liste (sa tête).
+
+**3.** `t_list *new_node;`
+
+Le maillon qu'on vient de créer.
+
+**4.** `void *content;`
+
+Le nouveau contenu, gardé dans une variable pour pouvoir le libérer si la suite échoue.
+
+**5.** `if (!lst || !del)`
+
+Liste vide ou `del` absente ?
+
+**6.** `return (NULL);`
+
+On refuse.
+
+**7.** `new_lst = NULL;`
+
+La nouvelle liste commence vide.
+
+**8.** `while (lst)`
+
+Parcourt la liste d'origine.
+
+**9.** `content = f(lst->content);`
+
+Calcule le nouveau contenu (souvent une copie transformée, **allouée**).
+
+**10.** `new_node = ft_lstnew(content);`
+
+Crée un maillon qui le contient.
+
+**11.** `if (!new_node)`
+
+Création échouée ?
+
+**12.** `del(content);`
+
+Le contenu vient d'être créé mais n'est dans aucun maillon : sans cette ligne il fuirait.
+
+**13.** `ft_lstclear(&new_lst, del);`
+
+Libère les maillons déjà créés, avec leurs contenus. `&new_lst` : adresse de la tête.
+
+**14.** `return (NULL);`
+
+Tout ou rien : jamais de liste à moitié construite.
+
+**15.** `ft_lstadd_back(&new_lst, new_node);`
+
+Ajoute le maillon à la fin de la nouvelle liste (`&new_lst` : adresse de la tête, nécessaire si elle est encore vide).
+
+**16.** `lst = lst->next;`
+
+Maillon suivant de la liste d'origine.
+
+**17.** `return (new_lst);`
+
+Renvoie la nouvelle liste.
+
+## Cas limites à retenir
+
+- `ft_lstadd_back` reparcourt la liste à chaque ajout : O(n²), acceptable pour la libft.
+- `new_lst = NULL` est obligatoire avant d'appeler `ft_lstadd_back`.
+
+## Exemple d'exécution
+
+Liste `["a"] -> ["b"]` avec `f` = copie en majuscule : tour 1 : `content = "A"`, maillon créé, ajouté (liste vide : devient la tête). Tour 2 : `content = "B"`, maillon ajouté en fin. Résultat : `["A"] -> ["B"]`.

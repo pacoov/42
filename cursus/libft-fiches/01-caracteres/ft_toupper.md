@@ -2,10 +2,18 @@
 
 **Prototype** : `int ft_toupper(int c)`
 
-## Rôle
-Convertit une minuscule en majuscule. Tout autre caractère est renvoyé tel quel.
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Convertit une minuscule en majuscule. Tout autre caractère reste inchangé.
+
+## L'idée
+
+Dans la table ASCII, chaque minuscule est 32 positions après sa majuscule (`'a'` = 97, `'A'` = 65).
+
+## Le code
+
 ```c
 #include "libft.h"
 
@@ -17,13 +25,31 @@ int	ft_toupper(int c)
 }
 ```
 
-## Comment ça marche
-Dans la table ASCII, `'a'` (97) et `'A'` (65) sont séparés de 32. On retire 32 uniquement si `c` est entre 'a' et 'z'.
+## Ligne par ligne
 
-## Points complexes
-Le `32` est un « nombre magique ». Tu peux écrire `c -= 'a' - 'A';` : c'est plus lisible et ça donne le même résultat.
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-On renvoie un `int` (pas un `char`) pour rester compatible avec `EOF` (-1) et avec la signature du vrai `toupper`.
+**`#include "libft.h"`**
 
-## Bugs / à corriger dans ton code
-Aucun bug.
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `int ft_toupper(int c)`
+
+Signature : reçoit et renvoie un `int` (comme `toupper` de la libc).
+
+**2.** `if (c >= 'a' && c <= 'z')`
+
+Seules les minuscules sont modifiées : on vérifie que `c` est entre `'a'` et `'z'`.
+
+**3.** `c -= 32;`
+
+`c -= 32` équivaut à `c = c - 32`. 97 - 32 = 65 : `'a'` devient `'A'`. On modifie la copie locale `c`, pas l'original de l'appelant.
+
+**4.** `return (c);`
+
+Renvoie la valeur convertie, ou `c` tel quel si ce n'était pas une minuscule.
+
+## Cas limites à retenir
+
+- `ft_toupper('A')`, `ft_toupper('1')`, `ft_toupper(' ')` renvoient leur argument sans changement.
+- Le `32` est un « nombre magique » : `'a' - 'A'` serait plus parlant.

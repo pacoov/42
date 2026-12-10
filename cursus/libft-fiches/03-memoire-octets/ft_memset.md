@@ -2,10 +2,18 @@
 
 **Prototype** : `void *ft_memset(void *s, int c, size_t n)`
 
-## Rôle
-Remplit les `n` premiers octets de la zone `s` avec la valeur `c`. Renvoie `s`.
+**Notion** : voir le [cours de ce dossier](cours.md).
 
-## Ton code
+## En une phrase
+
+Remplit les `n` premiers octets de la zone mémoire `s` avec la valeur `c`. Renvoie `s`.
+
+## L'idée
+
+Une simple boucle qui écrit `c` dans chaque octet, un par un.
+
+## Le code
+
 ```c
 #include "libft.h"
 
@@ -23,13 +31,43 @@ void	*ft_memset(void *s, int c, size_t n)
 }
 ```
 
-## Comment ça marche
-Boucle de 0 à n-1 qui écrit `c` dans chaque octet.
+## Ligne par ligne
 
-## Points complexes
-- **Octet par octet** : `c` est converti en `unsigned char`. `ft_memset(tab, 1, 4 * sizeof(int))` met chaque **octet** à 1 (donc chaque `int` vaut 0x01010101, pas 1). C'est pour ça que `memset` sert surtout à mettre à 0.
-- `n` est un nombre d'**octets**, pas d'éléments : pour un tableau d'`int`, c'est `nb * sizeof(int)`.
-- Caster en `(unsigned char *)` est plus propre que `(char *)` (pas de souci de signe).
+Chaque ligne de code (hors accolades) est expliquée dans l'ordre.
 
-## Bugs / à corriger dans ton code
-Aucun bug fonctionnel.
+**`#include "libft.h"`**
+
+Inclut `libft.h` : les types (`size_t`, `t_list`...) et les prototypes des autres fonctions de la libft.
+
+**1.** `void *ft_memset(void *s, int c, size_t n)`
+
+Signature. `void *` : adresse de n'importe quelle zone. `c` est un `int` mais seul son octet de poids faible est écrit. `n` est un nombre d'**octets**.
+
+**2.** `size_t i;`
+
+Indice de l'octet courant.
+
+**3.** `i = 0;`
+
+On commence au premier octet.
+
+**4.** `while (i < n)`
+
+Répète `n` fois (indices 0 à n-1).
+
+**5.** `((char *)s)[i] = c;`
+
+On ne peut pas écrire `s[i]` avec un `void *` : on le caste en `char *` pour pouvoir l'indexer. Puis on écrit `c` (converti en `char`) dans l'octet `i`.
+
+**6.** `i++;`
+
+Octet suivant.
+
+**7.** `return (s);`
+
+Comme la vraie `memset`, renvoie le début de la zone (permet d'enchaîner des appels).
+
+## Cas limites à retenir
+
+- `n = 0` : ne fait rien.
+- Écrit **octet par octet** : `ft_memset(tab, 1, 4 * sizeof(int))` met chaque octet à 1, donc chaque `int` à 0x01010101 et pas à 1. On s'en sert surtout pour mettre à 0.
